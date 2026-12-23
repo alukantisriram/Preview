@@ -1,0 +1,178 @@
+I'll add a **financing calculator** section so visitors can estimate a monthly payment for any car in the showroom.
+
+<boltArtifact id="finance-calculator" title="Add financing calculator">
+<boltAction type="file" filePath="src/components/FinanceCalculator.tsx">
+import { useMemo, useState } from 'react';
+import { Calculator } from 'lucide-react';
+import { cars, formatPrice } from '../data/cars';
+
+const terms = [24, 36, 48, 60, 72];
+
+function monthlyPayment(principal: number, aprPercent: number, months: number) {
+  if (principal <= 0) return 0;
+  const rate = aprPercent / 100 / 12;
+  if (rate === 0) return principal / months;
+  return (principal * rate) / (1 - Math.pow(1 + rate, -months));
+}
+
+export function FinanceCalculator() {
+  const [carId, setCarId] = useState(cars[0].id);
+  const [downPercent, setDownPercent] = useState(20);
+  const [months, setMonths] = useState(60);
+  const [apr, setApr] = useState(5.9);
+
+  const car = cars.find((item) => item.id === carId) ?? cars[0];
+  const downPayment = Math.round((car.price * downPercent) / 100);
+  const financed = car.price - downPayment;
+
+  const payment = useMemo(() => monthlyPayment(financed, apr, months), [financed, apr, months]);
+  const totalInterest = payment * months - financed;
+
+  return (
+    <section id="finance" className="relative px-4 py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-sm font-medium uppercase tracking-[0.2em] text-cyan-300">Financing</p>
+          <h2 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
+            Plan your <span className="text-gradient">monthly drive</span>
+          </h2>
+          <p className="mt-4 text-white/60">
+            Estimate your payment in seconds. Final rates depend on credit approval.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-6 lg:grid-cols-5">
+          <div className="glass space-y-6 rounded-3xl p-6 sm:p-8 lg:col-span-3">
+            <label className="block">
+              <span className="mb-2 block text-sm text-white/70">Car</span>
+              <select
+                value={carId}
+                onChange={(event) => setCarId(event.target.value)}
+                className="w-full appearance-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm outline-none focus:border-cyan-300/60"
+              >
+                {cars.map((item) => (
+                  <option key={item.id} value={item.id} className="bg-slate-900">
+                    {item.name} — {formatPrice(item.price)}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block">
+              <span className="mb-2 flex justify-between text-sm text-white/70">
+                Down payment <span className="font-medium text-white">{downPercent}% · {formatPrice(downPayment)}</span>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={60}
+                step={5}
+                value={downPercent}
+                onChange={(event) => setDownPercent(Number(event.target.value))}
+                className="w-full accent-cyan-400"
+              />
+            </label>
+
+            <div>
+              <span className="mb-2 block text-sm text-white/70">Term</span>
+              <div className="flex flex-wrap gap-2">
+                {terms.map((term) => (
+                  <button
+                    key={term}
+                    onClick={() => setMonths(term)}
+                    className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+                      months === term ? 'bg-white text-slate-900' : 'bg-white/5 text-white/70 hover:bg-white/10'
+                    }`}
+                  >
+                    {term} mo
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <label className="block">
+              <span className="mb-2 flex justify-between text-sm text-white/70">
+                APR <span className="font-medium text-white">{apr.toFixed(1)}%</span>
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={12}
+                step={0.1}
+                value={apr}
+                onChange={(event) => setApr(Number(event.target.value))}
+                className="w-full accent-fuchsia-400"
+              />
+            </label>
+          </div>
+
+          <div className="glass-strong relative overflow-hidden rounded-3xl p-6 sm:p-8 lg:col-span-2">
+            <div className={`pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-gradient-to-br ${car.gradient} opacity-40 blur-3xl`} />
+            <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-cyan-200">
+              <Calculator className="h-6 w-6" />
+            </span>
+            <p className="relative mt-6 text-sm text-white/60">Estimated monthly payment</p>
+            <p className="relative mt-1 text-5xl font-bold tracking-tight">{formatPrice(payment)}</p>
+            <dl className="relative mt-8 space-y-3 text-sm">
+              <div className="flex justify-between border-b border-white/10 pb-3">
+                <dt className="text-white/60">Amount financed</dt>
+                <dd className="font-medium">{formatPrice(financed)}</dd>
+              </div>
+              <div className="flex justify-between border-b border-white/10 pb-3">
+                <dt className="text-white/60">Total interest</dt>
+                <dd className="font-medium">{formatPrice(Math.max(0, totalInterest))}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-white/60">Term</dt>
+                <dd className="font-medium">{months} months</dd>
+              </div>
+            </dl>
+            <a
+              href="#visit"
+              className="relative mt-8 block rounded-2xl bg-gradient-to-r from-cyan-400 to-fuchsia-500 px-6 py-3 text-center font-semibold shadow-lg shadow-fuchsia-500/25"
+            >
+              Get pre-approved
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+</boltAction>
+<boltAction type="file" filePath="src/App.tsx">
+import { BackgroundGlow } from './components/BackgroundGlow';
+import { Experience } from './components/Experience';
+import { FinanceCalculator } from './components/FinanceCalculator';
+import { Footer } from './components/Footer';
+import { Hero } from './components/Hero';
+import { Navbar } from './components/Navbar';
+import { Showroom } from './components/Showroom';
+import { Testimonials } from './components/Testimonials';
+import { Visit } from './components/Visit';
+
+function App() {
+  return (
+    <div className="relative min-h-screen overflow-x-hidden bg-slate-950 text-white">
+      <BackgroundGlow />
+      <Navbar />
+      <div className="relative z-10">
+        <main>
+          <Hero />
+          <Showroom />
+          <Experience />
+          <FinanceCalculator />
+          <Testimonials />
+          <Visit />
+        </main>
+        <Footer />
+      </div>
+    </div>
+  );
+}
+
+export default App;
+</boltAction>
+</boltArtifact>
+
+The calculator sits between the Experience and Reviews sections. It uses the same car list, so new cars appear in it automatically.

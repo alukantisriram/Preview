@@ -1,0 +1,116 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Design Tokens ──────────────────────────────────────────────── */
+/* Monochrome system: black canvas, white is the only accent, 1px hairlines, zero radius.
+   Red (--danger) is reserved for errors. */
+:root {
+  --bg-base:        #000000;
+  --bg-surface:     #050505;
+  --bg-elevated:    #0b0b0b;
+  --bg-hover:       #141414;
+  --border-subtle:  rgba(255,255,255,0.08);
+  --border-active:  rgba(255,255,255,0.24);
+  --border-strong:  rgba(255,255,255,0.45);
+
+  --accent:         #ffffff;
+  --accent-dim:     rgba(255,255,255,0.08);
+  --accent-glow:    rgba(255,255,255,0.18);
+  --danger:         #ff5a52;
+  --danger-dim:     rgba(255,90,82,0.08);
+
+  --text-primary:   #ffffff;
+  --text-secondary: rgba(255,255,255,0.72);
+  --text-muted:     rgba(255,255,255,0.45);
+
+  --font-sans:      'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:      'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-smooth:    cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── Base ───────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection { background: #ffffff; color: #000000; }
+
+/* ─── Mono label: uppercase metadata ("01 / Build steps") ────────── */
+@layer components {
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 14px;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+  }
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────── */
+.custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border-active); }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+.custom-scrollbar { scrollbar-width: thin; scrollbar-color: var(--border-active) transparent; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ─── Spinner ────────────────────────────────────────────────────── */
+@keyframes spinSmooth {
+  to { transform: rotate(360deg); }
+}
+.accent-spinner {
+  width: 24px; height: 24px;
+  border: 1.5px solid var(--border-active);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spinSmooth 0.8s linear infinite;
+}
+
+/* ─── Fade-in slide-up ───────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fadeUp 0.6s var(--ease-smooth) both;
+}
+.fade-up-delay-1 { animation-delay: 0.08s; }
+.fade-up-delay-2 { animation-delay: 0.16s; }
+.fade-up-delay-3 { animation-delay: 0.24s; }
+
+/* ─── Pulse dot (square, like the rest of the system) ────────────── */
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 1; }
+}
+.pulse-dot {
+  width: 6px; height: 6px;
+  background: var(--accent);
+  animation: pulseDot 1.6s ease-in-out infinite;
+}
+
+/* ─── Blinking caret ─────────────────────────────────────────────── */
+@keyframes caretBlink {
+  0%, 49%   { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.caret-blink { animation: caretBlink 1s step-end infinite; }
+
+/* ─── Reduced motion ─────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .fade-up { animation: none; }
+  .pulse-dot, .caret-blink { animation: none; opacity: 1; }
+}

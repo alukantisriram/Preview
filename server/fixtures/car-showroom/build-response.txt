@@ -1,0 +1,1023 @@
+I'll build **Velocity Motors** — a modern, glassmorphism car showroom to showcase your cars.
+
+Highlights:
+- Frosted-glass navbar, cards and panels over animated gradient glows
+- Featured car hero with live specs
+- Filterable showroom (Sports, Electric, SUV, Luxury) with a details modal for every car
+- Experience, reviews and a "book a test drive" form
+
+<boltArtifact id="car-showroom" title="Velocity Motors Car Showroom">
+<boltAction type="file" filePath="package.json">
+{
+  "name": "velocity-motors-showroom",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide-react": "^0.344.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.9.1",
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.18",
+    "eslint": "^9.9.1",
+    "eslint-plugin-react-hooks": "^5.1.0-rc.0",
+    "eslint-plugin-react-refresh": "^0.4.11",
+    "globals": "^15.9.0",
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.5.3",
+    "typescript-eslint": "^8.3.0",
+    "vite": "^5.4.2"
+  }
+}
+</boltAction>
+<boltAction type="file" filePath="index.html">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Velocity Motors — a curated showroom of performance, electric and luxury cars." />
+    <title>Velocity Motors — Car Showroom</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+</boltAction>
+<boltAction type="file" filePath="src/index.css">
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-slate-950 text-white antialiased;
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply border border-white/10 bg-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl;
+  }
+
+  .glass-strong {
+    @apply border border-white/20 bg-slate-900/60 shadow-[0_8px_40px_rgba(0,0,0,0.45)] backdrop-blur-2xl;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-cyan-300 via-sky-400 to-fuchsia-400 bg-clip-text text-transparent;
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -30px) scale(1.08); }
+  66% { transform: translate(-30px, 20px) scale(0.95); }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-blob { animation: blob 18s ease-in-out infinite; }
+.animate-fade-up { animation: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-float, .animate-blob, .animate-fade-up { animation: none; }
+}
+</boltAction>
+<boltAction type="file" filePath="src/data/cars.ts">
+export type Category = 'Sports' | 'Electric' | 'SUV' | 'Luxury';
+
+export interface Car {
+  id: string;
+  name: string;
+  tagline: string;
+  category: Category;
+  year: number;
+  price: number;
+  horsepower: number;
+  zeroToSixty: number;
+  topSpeed: number;
+  range: string;
+  color: string;
+  gradient: string;
+  highlights: string[];
+}
+
+export const categories: Array<'All' | Category> = ['All', 'Sports', 'Electric', 'SUV', 'Luxury'];
+
+export const cars: Car[] = [
+  {
+    id: 'aurora-gt',
+    name: 'Aurora GT',
+    tagline: 'Twin-turbo grand tourer with a carbon soul',
+    category: 'Sports',
+    year: 2025,
+    price: 148900,
+    horsepower: 640,
+    zeroToSixty: 2.9,
+    topSpeed: 205,
+    range: '19 mpg',
+    color: '#22d3ee',
+    gradient: 'from-cyan-400 to-sky-600',
+    highlights: ['Carbon-ceramic brakes', 'Adaptive aero package', 'Track telemetry suite', 'Alcantara sport cabin'],
+  },
+  {
+    id: 'nebula-ev',
+    name: 'Nebula EV',
+    tagline: 'Silent, instant, tri-motor electric thrust',
+    category: 'Electric',
+    year: 2025,
+    price: 112500,
+    horsepower: 1020,
+    zeroToSixty: 2.1,
+    topSpeed: 200,
+    range: '410 mi',
+    color: '#a78bfa',
+    gradient: 'from-violet-400 to-fuchsia-600',
+    highlights: ['Tri-motor torque vectoring', '15-min fast charge to 80%', 'Glass panoramic roof', 'Over-the-air updates'],
+  },
+  {
+    id: 'vortex-rs',
+    name: 'Vortex RS',
+    tagline: 'Naturally aspirated V10, built for apexes',
+    category: 'Sports',
+    year: 2024,
+    price: 219000,
+    horsepower: 602,
+    zeroToSixty: 3.0,
+    topSpeed: 211,
+    range: '15 mpg',
+    color: '#f43f5e',
+    gradient: 'from-rose-500 to-orange-500',
+    highlights: ['8,700 rpm redline', 'Magnetic ride control', 'Lightweight forged wheels', 'Bucket seats with harness bar'],
+  },
+  {
+    id: 'titan-x',
+    name: 'Titan X',
+    tagline: 'Commanding luxury SUV for every terrain',
+    category: 'SUV',
+    year: 2025,
+    price: 96400,
+    horsepower: 523,
+    zeroToSixty: 4.3,
+    topSpeed: 155,
+    range: '21 mpg',
+    color: '#94a3b8',
+    gradient: 'from-slate-300 to-slate-600',
+    highlights: ['Air suspension with off-road mode', 'Seven-seat configuration', 'Night-vision assist', '4-zone climate control'],
+  },
+  {
+    id: 'eclipse-s',
+    name: 'Eclipse S',
+    tagline: 'Hand-stitched luxury, whisper-quiet V12',
+    category: 'Luxury',
+    year: 2025,
+    price: 284000,
+    horsepower: 563,
+    zeroToSixty: 4.1,
+    topSpeed: 170,
+    range: '16 mpg',
+    color: '#fbbf24',
+    gradient: 'from-amber-300 to-yellow-600',
+    highlights: ['Starlight headliner', 'Rear executive lounge seats', 'Bespoke audio system', 'Hand-finished wood veneers'],
+  },
+  {
+    id: 'zephyr-e',
+    name: 'Zephyr E',
+    tagline: 'Compact electric crossover for the city',
+    category: 'Electric',
+    year: 2024,
+    price: 54900,
+    horsepower: 340,
+    zeroToSixty: 4.8,
+    topSpeed: 135,
+    range: '310 mi',
+    color: '#34d399',
+    gradient: 'from-emerald-400 to-teal-600',
+    highlights: ['One-pedal driving', 'Vehicle-to-home power', 'Heat-pump efficiency', 'Wireless phone mirroring'],
+  },
+];
+
+export function formatPrice(value: number) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+</boltAction>
+<boltAction type="file" filePath="src/components/CarSilhouette.tsx">
+import { useId } from 'react';
+
+interface CarSilhouetteProps {
+  color: string;
+  className?: string;
+}
+
+export function CarSilhouette({ color, className = '' }: CarSilhouetteProps) {
+  const gradientId = `car-body-${useId().replace(/:/g, '')}`;
+
+  return (
+    <svg viewBox="0 0 400 170" className={className} role="img" aria-label="Car silhouette">
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} />
+          <stop offset="100%" stopColor={color} stopOpacity="0.55" />
+        </linearGradient>
+      </defs>
+
+      <ellipse cx="200" cy="152" rx="172" ry="8" fill="black" opacity="0.45" />
+
+      <path
+        d="M24 126 L24 108 C24 98 32 92 46 90 L112 82 C138 60 168 48 206 46 C246 44 276 56 302 76 L352 86 C370 90 380 98 380 110 L380 122 C380 125 378 126 375 126 L340 126 A32 32 0 0 0 276 126 L132 126 A32 32 0 0 0 68 126 Z"
+        fill={`url(#${gradientId})`}
+      />
+      <path
+        d="M124 82 C148 63 174 55 204 54 C230 53 254 61 274 78 Z"
+        fill="rgba(255,255,255,0.18)"
+        stroke="rgba(255,255,255,0.35)"
+        strokeWidth="1.5"
+      />
+      <path d="M200 54 L198 80" stroke={color} strokeWidth="4" />
+      <path d="M200 86 L196 120" stroke="rgba(0,0,0,0.25)" strokeWidth="1.5" />
+      <path
+        d="M60 98 C140 90 260 88 360 96"
+        stroke="rgba(255,255,255,0.35)"
+        strokeWidth="2"
+        fill="none"
+        strokeLinecap="round"
+      />
+      <path d="M352 96 L376 102 L374 108 L350 104 Z" fill="#fef9c3" opacity="0.9" />
+      <rect x="22" y="102" width="10" height="6" rx="2" fill="#f43f5e" />
+
+      {[100, 308].map((cx) => (
+        <g key={cx}>
+          <circle cx={cx} cy="126" r="26" fill="#0b0f19" stroke="#334155" strokeWidth="4" />
+          <circle cx={cx} cy="126" r="12" fill="#94a3b8" />
+          <circle cx={cx} cy="126" r="4" fill="#0b0f19" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+</boltAction>
+<boltAction type="file" filePath="src/components/BackgroundGlow.tsx">
+export function BackgroundGlow() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+      <div className="animate-blob absolute -left-32 top-0 h-[28rem] w-[28rem] rounded-full bg-cyan-500/25 blur-3xl" />
+      <div
+        className="animate-blob absolute -right-40 top-1/3 h-[32rem] w-[32rem] rounded-full bg-fuchsia-600/20 blur-3xl"
+        style={{ animationDelay: '-6s' }}
+      />
+      <div
+        className="animate-blob absolute -bottom-32 left-1/3 h-[26rem] w-[26rem] rounded-full bg-indigo-600/25 blur-3xl"
+        style={{ animationDelay: '-12s' }}
+      />
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_80%)]" />
+    </div>
+  );
+}
+</boltAction>
+<boltAction type="file" filePath="src/components/Navbar.tsx">
+import { useEffect, useState } from 'react';
+import { Car, Menu, X } from 'lucide-react';
+
+const links = [
+  { href: '#showroom', label: 'Showroom' },
+  { href: '#experience', label: 'Experience' },
+  { href: '#reviews', label: 'Reviews' },
+  { href: '#visit', label: 'Visit' },
+];
+
+export function Navbar() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
+      <nav
+        className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-5 py-3 transition-all duration-300 ${
+          scrolled ? 'glass-strong' : 'border border-transparent'
+        }`}
+      >
+        <a href="#top" className="flex items-center gap-2 font-semibold tracking-tight">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-cyan-400 to-fuchsia-500 shadow-lg shadow-cyan-500/30">
+            <Car className="h-5 w-5 text-white" />
+          </span>
+          <span className="text-lg">
+            Velocity<span className="text-gradient">Motors</span>
+          </span>
+        </a>
+
+        <div className="hidden items-center gap-8 md:flex">
+          {links.map((link) => (
+            <a key={link.href} href={link.href} className="text-sm text-white/70 transition hover:text-white">
+              {link.label}
+            </a>
+          ))}
+        </div>
+
+        <a
+          href="#visit"
+          className="hidden rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-cyan-200 md:inline-flex"
+        >
+          Book a test drive
+        </a>
+
+        <button
+          className="rounded-lg p-2 text-white/80 md:hidden"
+          onClick={() => setOpen((value) => !value)}
+          aria-label="Toggle menu"
+          aria-expanded={open}
+        >
+          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
+      </nav>
+
+      {open && (
+        <div className="glass-strong mx-auto mt-2 max-w-6xl rounded-2xl p-3 md:hidden">
+          {links.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={() => setOpen(false)}
+              className="block rounded-lg px-3 py-2 text-white/80 hover:bg-white/10"
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+      )}
+    </header>
+  );
+}
+</boltAction>
+<boltAction type="file" filePath="src/components/Hero.tsx">
+import type { ReactNode } from 'react';
+import { ArrowRight, Gauge, Timer, Zap } from 'lucide-react';
+import { cars, formatPrice } from '../data/cars';
+import { CarSilhouette } from './CarSilhouette';
+
+const featured = cars[0];
+
+const stats = [
+  { value: '120+', label: 'Cars delivered' },
+  { value: '4.9★', label: 'Client rating' },
+  { value: '24/7', label: 'Concierge' },
+];
+
+export function Hero() {
+  return (
+    <section id="top" className="relative flex min-h-screen items-center px-4 pb-16 pt-28">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-2">
+        <div className="animate-fade-up">
+          <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-cyan-200">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-300" />
+            New arrivals this season
+          </span>
+
+          <h1 className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+            Drive the <span className="text-gradient">future</span>,
+            <br />
+            today.
+          </h1>
+
+          <p className="mt-6 max-w-lg text-lg text-white/65">
+            A curated collection of performance, electric and luxury machines — hand-picked, fully
+            inspected and ready for your driveway.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-4">
+            <a
+              href="#showroom"
+              className="group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 to-fuchsia-500 px-6 py-3 font-semibold text-white shadow-lg shadow-fuchsia-500/25 transition hover:shadow-cyan-400/40"
+            >
+              Explore the showroom
+              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+            </a>
+            <a
+              href="#visit"
+              className="glass inline-flex items-center rounded-2xl px-6 py-3 font-semibold text-white/90 transition hover:bg-white/10"
+            >
+              Book a test drive
+            </a>
+          </div>
+
+          <dl className="mt-12 grid max-w-md grid-cols-3 gap-3">
+            {stats.map((stat) => (
+              <div key={stat.label} className="glass rounded-2xl px-4 py-3">
+                <dt className="text-xs text-white/50">{stat.label}</dt>
+                <dd className="mt-1 text-xl font-semibold">{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="relative animate-fade-up" style={{ animationDelay: '150ms' }}>
+          <div className="absolute inset-0 -z-10 rounded-full bg-gradient-to-tr from-cyan-500/30 to-fuchsia-500/30 blur-3xl" />
+          <div className="glass relative rounded-[2rem] p-6 sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-white/50">Featured</p>
+                <h2 className="mt-1 text-2xl font-semibold">{featured.name}</h2>
+                <p className="text-sm text-white/60">{featured.tagline}</p>
+              </div>
+              <span className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">
+                {formatPrice(featured.price)}
+              </span>
+            </div>
+
+            <CarSilhouette
+              color={featured.color}
+              className="animate-float my-6 w-full drop-shadow-[0_20px_40px_rgba(34,211,238,0.35)]"
+            />
+
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <Spec icon={<Zap className="h-4 w-4" />} value={`${featured.horsepower} hp`} label="Power" />
+              <Spec icon={<Timer className="h-4 w-4" />} value={`${featured.zeroToSixty}s`} label="0–60 mph" />
+              <Spec icon={<Gauge className="h-4 w-4" />} value={`${featured.topSpeed} mph`} label="Top speed" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Spec({ icon, value, label }: { icon: ReactNode; value: string; label: string }) {
+  return (
+    <div className="rounded-2xl bg-white/5 px-3 py-3">
+      <div className="flex justify-center text-cyan-300">{icon}</div>
+      <p className="mt-2 font-semibold">{value}</p>
+      <p className="text-xs text-white/50">{label}</p>
+    </div>
+  );
+}
+</boltAction>
+<boltAction type="file" filePath="src/components/CarCard.tsx">
+import { ArrowUpRight, Gauge, Timer, Zap } from 'lucide-react';
+import { type Car, formatPrice } from '../data/cars';
+import { CarSilhouette } from './CarSilhouette';
+
+interface CarCardProps {
+  car: Car;
+  onSelect: (car: Car) => void;
+}
+
+export function CarCard({ car, onSelect }: CarCardProps) {
+  return (
+    <article className="glass group relative overflow-hidden rounded-3xl p-6 transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.09]">
+      <div
+        className={`pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-gradient-to-br ${car.gradient} opacity-40 blur-3xl transition duration-500 group-hover:opacity-70`}
+      />
+
+      <div className="relative flex items-center justify-between">
+        <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/80">{car.category}</span>
+        <span className="text-xs text-white/50">{car.year}</span>
+      </div>
+
+      <CarSilhouette
+        color={car.color}
+        className="relative my-4 w-full transition duration-500 group-hover:scale-105"
+      />
+
+      <h3 className="relative text-xl font-semibold">{car.name}</h3>
+      <p className="relative mt-1 text-sm text-white/60">{car.tagline}</p>
+
+      <div className="relative mt-5 grid grid-cols-3 gap-2 text-xs text-white/70">
+        <span className="flex items-center gap-1.5">
+          <Zap className="h-3.5 w-3.5 text-cyan-300" />
+          {car.horsepower} hp
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Timer className="h-3.5 w-3.5 text-cyan-300" />
+          {car.zeroToSixty}s
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Gauge className="h-3.5 w-3.5 text-cyan-300" />
+          {car.topSpeed} mph
+        </span>
+      </div>
+
+      <div className="relative mt-6 flex items-center justify-between border-t border-white/10 pt-5">
+        <div>
+          <p className="text-xs text-white/50">Starting at</p>
+          <p className="text-lg font-semibold">{formatPrice(car.price)}</p>
+        </div>
+        <button
+          onClick={() => onSelect(car)}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-4 py-2 text-sm font-medium transition hover:bg-white hover:text-slate-900"
+        >
+          Details
+          <ArrowUpRight className="h-4 w-4" />
+        </button>
+      </div>
+    </article>
+  );
+}
+</boltAction>
+<boltAction type="file" filePath="src/components/CarModal.tsx">
+import { useEffect } from 'react';
+import { Check, X } from 'lucide-react';
+import { type Car, formatPrice } from '../data/cars';
+import { CarSilhouette } from './CarSilhouette';
+
+interface CarModalProps {
+  car: Car;
+  onClose: () => void;
+}
+
+export function CarModal({ car, onClose }: CarModalProps) {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [onClose]);
+
+  const specs = [
+    ['Power', `${car.horsepower} hp`],
+    ['0–60 mph', `${car.zeroToSixty}s`],
+    ['Top speed', `${car.topSpeed} mph`],
+    [car.category === 'Electric' ? 'Range' : 'Economy', car.range],
+  ];
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="car-modal-title"
+    >
+      <button
+        className="absolute inset-0 cursor-default bg-slate-950/70 backdrop-blur-sm"
+        onClick={onClose}
+        aria-label="Close details"
+      />
+
+      <div className="glass-strong animate-fade-up relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-6 sm:p-8">
+        <div
+          className={`pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-gradient-to-br ${car.gradient} opacity-40 blur-3xl`}
+        />
+
+        <button
+          onClick={onClose}
+          className="absolute right-4 top-4 rounded-full bg-white/10 p-2 transition hover:bg-white/20"
+          aria-label="Close"
+        >
+          <X className="h-5 w-5" />
+        </button>
+
+        <p className="relative text-xs uppercase tracking-[0.2em] text-white/50">
+          {car.category} · {car.year}
+        </p>
+        <h3 id="car-modal-title" className="relative mt-1 text-3xl font-bold">
+          {car.name}
+        </h3>
+        <p className="relative mt-1 text-white/60">{car.tagline}</p>
+
+        <CarSilhouette color={car.color} className="relative my-6 w-full" />
+
+        <div className="relative grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {specs.map(([label, value]) => (
+            <div key={label} className="glass rounded-2xl px-4 py-3">
+              <p className="text-xs text-white/50">{label}</p>
+              <p className="mt-1 font-semibold">{value}</p>
+            </div>
+          ))}
+        </div>
+
+        <ul className="relative mt-6 grid gap-2 sm:grid-cols-2">
+          {car.highlights.map((highlight) => (
+            <li key={highlight} className="flex items-center gap-2 text-sm text-white/75">
+              <Check className="h-4 w-4 shrink-0 text-cyan-300" />
+              {highlight}
+            </li>
+          ))}
+        </ul>
+
+        <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4">
+          <p className="text-2xl font-semibold">{formatPrice(car.price)}</p>
+          <a
+            href="#visit"
+            onClick={onClose}
+            className="rounded-2xl bg-gradient-to-r from-cyan-400 to-fuchsia-500 px-6 py-3 font-semibold shadow-lg shadow-fuchsia-500/25 transition hover:shadow-cyan-400/40"
+          >
+            Book a test drive
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+</boltAction>
+<boltAction type="file" filePath="src/components/Showroom.tsx">
+import { useCallback, useMemo, useState } from 'react';
+import { type Car, cars, categories } from '../data/cars';
+import { CarCard } from './CarCard';
+import { CarModal } from './CarModal';
+
+type Filter = (typeof categories)[number];
+
+export function Showroom() {
+  const [active, setActive] = useState<Filter>('All');
+  const [selected, setSelected] = useState<Car | null>(null);
+  const closeModal = useCallback(() => setSelected(null), []);
+
+  const visibleCars = useMemo(
+    () => (active === 'All' ? cars : cars.filter((car) => car.category === active)),
+    [active]
+  );
+
+  return (
+    <section id="showroom" className="relative px-4 py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-sm font-medium uppercase tracking-[0.2em] text-cyan-300">The showroom</p>
+            <h2 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
+              Find your next <span className="text-gradient">obsession</span>
+            </h2>
+          </div>
+
+          <div className="glass flex flex-wrap gap-1 rounded-2xl p-1.5" role="tablist" aria-label="Filter by category">
+            {categories.map((category) => (
+              <button
+                key={category}
+                role="tab"
+                aria-selected={active === category}
+                onClick={() => setActive(category)}
+                className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+                  active === category
+                    ? 'bg-white text-slate-900 shadow'
+                    : 'text-white/70 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleCars.map((car) => (
+            <CarCard key={car.id} car={car} onSelect={setSelected} />
+          ))}
+        </div>
+      </div>
+
+      {selected && <CarModal car={selected} onClose={closeModal} />}
+    </section>
+  );
+}
+</boltAction>
+<boltAction type="file" filePath="src/components/Experience.tsx">
+import { ShieldCheck, Sparkles, Truck, Wrench } from 'lucide-react';
+
+const features = [
+  {
+    icon: ShieldCheck,
+    title: '200-point inspection',
+    text: 'Every car is certified by our master technicians before it ever reaches the showroom floor.',
+  },
+  {
+    icon: Sparkles,
+    title: 'Concierge buying',
+    text: 'A dedicated specialist handles financing, trade-ins and paperwork — you just pick the colour.',
+  },
+  {
+    icon: Truck,
+    title: 'Enclosed delivery',
+    text: 'White-glove, enclosed transport to your door anywhere in the country, fully insured.',
+  },
+  {
+    icon: Wrench,
+    title: 'Lifetime care',
+    text: 'Complimentary first-year servicing and priority access to our performance workshop.',
+  },
+];
+
+export function Experience() {
+  return (
+    <section id="experience" className="relative px-4 py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-sm font-medium uppercase tracking-[0.2em] text-fuchsia-300">The Velocity experience</p>
+          <h2 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
+            More than a <span className="text-gradient">dealership</span>
+          </h2>
+          <p className="mt-4 text-white/60">
+            From the first test drive to your hundredth mile, we obsess over every detail so you can
+            simply enjoy the drive.
+          </p>
+        </div>
+
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map(({ icon: Icon, title, text }) => (
+            <div
+              key={title}
+              className="glass group rounded-3xl p-6 transition duration-300 hover:-translate-y-1 hover:bg-white/[0.09]"
+            >
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-cyan-400/20 to-fuchsia-500/20 text-cyan-200 ring-1 ring-white/10 transition group-hover:scale-110">
+                <Icon className="h-6 w-6" />
+              </span>
+              <h3 className="mt-5 text-lg font-semibold">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-white/60">{text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+</boltAction>
+<boltAction type="file" filePath="src/components/Testimonials.tsx">
+import { Star } from 'lucide-react';
+
+const reviews = [
+  {
+    name: 'Maya Chen',
+    car: 'Nebula EV owner',
+    quote: 'The most effortless car purchase I have ever made. Delivered on a Saturday, fully charged, with a bow on top.',
+  },
+  {
+    name: 'Daniel Okafor',
+    car: 'Aurora GT owner',
+    quote: 'They let me take the GT on a proper mountain road for the test drive. Signed the papers that afternoon.',
+  },
+  {
+    name: 'Sofia Martins',
+    car: 'Titan X owner',
+    quote: 'Transparent pricing, zero pressure and the after-care has been outstanding. Felt like a members club.',
+  },
+];
+
+export function Testimonials() {
+  return (
+    <section id="reviews" className="relative px-4 py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p className="text-sm font-medium uppercase tracking-[0.2em] text-cyan-300">Reviews</p>
+            <h2 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
+              Loved by <span className="text-gradient">drivers</span>
+            </h2>
+          </div>
+          <div className="glass flex items-center gap-3 rounded-2xl px-5 py-3">
+            <div className="flex text-amber-300">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <Star key={index} className="h-4 w-4 fill-current" />
+              ))}
+            </div>
+            <span className="text-sm text-white/70">4.9 from 380+ reviews</span>
+          </div>
+        </div>
+
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
+          {reviews.map((review) => (
+            <figure key={review.name} className="glass flex flex-col rounded-3xl p-6">
+              <div className="flex text-amber-300">
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <Star key={index} className="h-4 w-4 fill-current" />
+                ))}
+              </div>
+              <blockquote className="mt-4 flex-1 text-white/80">“{review.quote}”</blockquote>
+              <figcaption className="mt-6 flex items-center gap-3">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-cyan-400 to-fuchsia-500 text-sm font-semibold">
+                  {review.name
+                    .split(' ')
+                    .map((part) => part[0])
+                    .join('')}
+                </span>
+                <span>
+                  <span className="block text-sm font-semibold">{review.name}</span>
+                  <span className="block text-xs text-white/50">{review.car}</span>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+</boltAction>
+<boltAction type="file" filePath="src/components/Visit.tsx">
+import { type FormEvent, useState } from 'react';
+import { CalendarDays, CheckCircle2, Clock, MapPin, Phone } from 'lucide-react';
+import { cars } from '../data/cars';
+
+const details = [
+  { icon: MapPin, label: 'Showroom', value: '88 Horizon Avenue, Los Angeles, CA' },
+  { icon: Clock, label: 'Opening hours', value: 'Mon – Sat · 9:00 – 19:00' },
+  { icon: Phone, label: 'Concierge', value: '+1 (310) 555-0142' },
+];
+
+export function Visit() {
+  const [submittedName, setSubmittedName] = useState<string | null>(null);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setSubmittedName(String(data.get('name') || 'there'));
+    event.currentTarget.reset();
+  }
+
+  const inputClass =
+    'w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/40 outline-none transition focus:border-cyan-300/60 focus:bg-white/10 focus:ring-2 focus:ring-cyan-300/20';
+
+  return (
+    <section id="visit" className="relative px-4 py-24">
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2">
+        <div>
+          <p className="text-sm font-medium uppercase tracking-[0.2em] text-fuchsia-300">Visit us</p>
+          <h2 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
+            Book your <span className="text-gradient">test drive</span>
+          </h2>
+          <p className="mt-4 max-w-md text-white/60">
+            Pick a car and a date — our concierge will confirm within the hour and have it detailed and
+            waiting for you.
+          </p>
+
+          <ul className="mt-10 space-y-4">
+            {details.map(({ icon: Icon, label, value }) => (
+              <li key={label} className="glass flex items-center gap-4 rounded-2xl p-4">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10 text-cyan-200">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block text-xs text-white/50">{label}</span>
+                  <span className="block font-medium">{value}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="glass relative overflow-hidden rounded-[2rem] p-6 sm:p-8">
+          <div className="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-gradient-to-br from-cyan-400/30 to-fuchsia-500/30 blur-3xl" />
+
+          {submittedName ? (
+            <div className="relative flex h-full flex-col items-center justify-center py-12 text-center">
+              <CheckCircle2 className="h-14 w-14 text-emerald-300" />
+              <h3 className="mt-4 text-2xl font-semibold">Thanks, {submittedName}!</h3>
+              <p className="mt-2 max-w-sm text-white/60">
+                Your test drive request is in. Our concierge will reach out shortly to confirm the details.
+              </p>
+              <button
+                onClick={() => setSubmittedName(null)}
+                className="mt-8 rounded-xl bg-white/10 px-5 py-2.5 text-sm font-medium transition hover:bg-white/20"
+              >
+                Book another
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="relative space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-1.5 block text-xs text-white/60">Full name</span>
+                  <input name="name" required placeholder="Alex Rivera" className={inputClass} />
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-xs text-white/60">Email</span>
+                  <input name="email" type="email" required placeholder="alex@email.com" className={inputClass} />
+                </label>
+              </div>
+
+              <label className="block">
+                <span className="mb-1.5 block text-xs text-white/60">Car</span>
+                <select name="car" required defaultValue="" className={`${inputClass} appearance-none`}>
+                  <option value="" disabled className="bg-slate-900">
+                    Choose a model
+                  </option>
+                  {cars.map((car) => (
+                    <option key={car.id} value={car.id} className="bg-slate-900">
+                      {car.name} — {car.category}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="mb-1.5 flex items-center gap-1.5 text-xs text-white/60">
+                  <CalendarDays className="h-3.5 w-3.5" /> Preferred date
+                </span>
+                <input name="date" type="date" required className={`${inputClass} [color-scheme:dark]`} />
+              </label>
+
+              <button
+                type="submit"
+                className="w-full rounded-2xl bg-gradient-to-r from-cyan-400 to-fuchsia-500 px-6 py-3.5 font-semibold shadow-lg shadow-fuchsia-500/25 transition hover:shadow-cyan-400/40"
+              >
+                Request test drive
+              </button>
+              <p className="text-center text-xs text-white/40">No commitment. We never share your details.</p>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+</boltAction>
+<boltAction type="file" filePath="src/components/Footer.tsx">
+import { Car } from 'lucide-react';
+
+export function Footer() {
+  return (
+    <footer className="relative px-4 pb-10 pt-6">
+      <div className="glass mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 rounded-2xl px-6 py-5 text-sm text-white/50 sm:flex-row">
+        <span className="flex items-center gap-2 text-white/80">
+          <Car className="h-4 w-4 text-cyan-300" />
+          Velocity Motors
+        </span>
+        <span>© {new Date().getFullYear()} Velocity Motors. All rights reserved.</span>
+        <div className="flex gap-5">
+          <a href="#showroom" className="transition hover:text-white">Showroom</a>
+          <a href="#visit" className="transition hover:text-white">Contact</a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+</boltAction>
+<boltAction type="file" filePath="src/App.tsx">
+import { BackgroundGlow } from './components/BackgroundGlow';
+import { Experience } from './components/Experience';
+import { Footer } from './components/Footer';
+import { Hero } from './components/Hero';
+import { Navbar } from './components/Navbar';
+import { Showroom } from './components/Showroom';
+import { Testimonials } from './components/Testimonials';
+import { Visit } from './components/Visit';
+
+function App() {
+  return (
+    <div className="relative min-h-screen overflow-x-hidden bg-slate-950 text-white">
+      <BackgroundGlow />
+      <Navbar />
+      <div className="relative z-10">
+        <main>
+          <Hero />
+          <Showroom />
+          <Experience />
+          <Testimonials />
+          <Visit />
+        </main>
+        <Footer />
+      </div>
+    </div>
+  );
+}
+
+export default App;
+</boltAction>
+<boltAction type="shell">
+npm run dev
+</boltAction>
+</boltArtifact>
+
+Your showroom is ready. Car data lives in `src/data/cars.ts` — edit that list to show your own cars, prices and specs.
